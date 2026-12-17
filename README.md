@@ -1,40 +1,40 @@
 # runtime
 
-## 介绍
+## Description
 
-本仓库用于托管 runtime 原生共享库（.so 文件）的各版本发布。
+This repository hosts version releases of the runtime native shared library (.so file).
 
-每个版本对应一个 Release，通过分片方式上传以规避平台单文件大小限制。下载后合并分片即可获得完整的 `runtime.zip`，解压得到 `runtime.so`。
+Each version corresponds to a Release, uploaded as split parts to work around the platform's single-file size limit. After downloading, merge the parts to obtain the complete `runtime.zip`, then extract to get `runtime.so`.
 
-## 仓库结构
+## Repository Structure
 
 ```
 runtime/
-├── AGENTS.md        # 工作流程与发布规范（供 Agent 参考）
-├── README.md        # 中文说明
-├── README.en.md     # 英文说明
-└── LICENSE          # 许可证
+├── AGENTS.md        # Workflow and release conventions (for agents)
+├── README.md        # English documentation
+├── README.zh.md     # Chinese documentation
+└── LICENSE          # License
 ```
 
-原生库文件不直接存放在仓库中，而是通过 Release 分发。
+The native library files are not stored directly in the repository; they are distributed via Releases.
 
-## 下载说明
+## Download Guide
 
-### 1. 获取分片文件
+### 1. Get the split parts
 
-前往仓库的 [Releases 页面](https://gitee.com/wisebreeze/runtime/releases)，选择目标版本，下载全部 `runtime.zip.NNN` 分片文件。
+Go to the [Releases page](https://gitee.com/wisebreeze/runtime/releases), select the target version, and download all `runtime.zip.NNN` part files.
 
-由于单文件 100MB 限制，`runtime.zip` 会被切分为多个分片：
+Due to the 100MB single-file limit, `runtime.zip` is split into multiple parts:
 
-| 文件 | 大小 |
+| File | Size |
 |------|------|
 | `runtime.zip.000` | ≤ 50 MB |
 | `runtime.zip.001` | ≤ 50 MB |
-| `runtime.zip.002` | 剩余部分 |
+| `runtime.zip.002` | remaining part |
 
-### 2. 合并分片
+### 2. Merge the parts
 
-下载全部分片后，按以下方式合并还原 `runtime.zip`：
+After downloading all parts, merge them to restore `runtime.zip`:
 
 #### Linux / macOS
 
@@ -54,33 +54,33 @@ copy /b runtime.zip.000+runtime.zip.001+runtime.zip.002 runtime.zip
 Get-Content runtime.zip.000, runtime.zip.001, runtime.zip.002 -AsByteStream | Set-Content runtime.zip -AsByteStream
 ```
 
-### 3. 解压
+### 3. Extract
 
-合并后解压 `runtime.zip` 即可获得 `runtime.so`。
+Extract the merged `runtime.zip` to obtain `runtime.so`.
 
-## 文件说明
+## File Description
 
-| 文件 | 说明 |
-|------|------|
-| `runtime.so` | 原生共享库（AArch64 ELF，ET_DYN 类型） |
-| `runtime.zip` | 压缩包，内含 `runtime.so` |
-| `runtime.zip.NNN` | 分片文件（当 zip 超过 100MB 时） |
+| File | Description |
+|------|-------------|
+| `runtime.so` | Native shared library (AArch64 ELF, ET_DYN type) |
+| `runtime.zip` | Archive containing `runtime.so` |
+| `runtime.zip.NNN` | Split parts (when zip exceeds 100MB) |
 
-## 版本规范
+## Versioning
 
-- **正式版**：Tag 和 Release 名称均为纯版本号，如 `1.26.70.3`
-- **预览版**：Tag 为版本号，Release 名称追加 `(Preview)`，如 `1.27.0.20 (Preview)`
-- 版本号不含架构后缀（如 v8a 等），仅保留纯版本号
+- **Stable release**: Both Tag and Release name are the pure version number, e.g., `1.26.70.3`
+- **Preview release**: Tag is the version number; Release name appends `(Preview)`, e.g., `1.27.0.20 (Preview)`
+- Version numbers do not include architecture suffixes (e.g., v8a); only the pure version number is used
 
-## 校验
+## Verification
 
-每个 Release 描述中包含以下校验信息，下载后可据此验证文件完整性：
+Each Release description contains the following verification details to check file integrity after download:
 
-- `runtime.so` 和 `runtime.zip` 的文件大小
-- `runtime.zip` 的 MD5 值
-- 架构信息（AArch64）
-- ELF 类型（ET_DYN）
+- File sizes of `runtime.so` and `runtime.zip`
+- MD5 checksum of `runtime.zip`
+- Architecture info (AArch64)
+- ELF type (ET_DYN)
 
-## 许可证
+## License
 
-详见 [LICENSE](LICENSE) 文件。
+See the [LICENSE](LICENSE) file for details.
