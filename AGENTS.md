@@ -46,6 +46,14 @@ runtime.delta.zip version: <version>
 - `tools/apply_runtime_delta.py`：以原版 so 为基线应用并校验 SHA-256。
 - 发布前逐项确认：delta ZIP MD5/大小、基线 so SHA-256、应用后 so SHA-256 == `result.sha256` == 完整分片解压出的 `runtime.so` 哈希；分片资源保持原样未删除。
 
+## 4.1 自动化 CI（BreezeLauncher 侧）
+
+- 工作流：BreezeLauncher `.github/workflows/runtime-sync.yml`，脚本 `scripts/runtime_sync.py` + `scripts/runtime_delta.py`（与 `tools/extract_runtime_delta.py` 同源逻辑，避免 CI 再 checkout 本仓库）。
+- 新版本同步：下载普通版 APK → 提取 `runtime.so` → 生成并上传 `runtime.zip.NNN` 和 `runtime.delta.zip` → 追加 delta 元数据到 Release body；分片不撤回。
+- 历史补缺：`backfill_missing_deltas()` 遍历现有 Release，对缺 `runtime.delta.zip` 的版本从**其自身分片**重建 `runtime.so`、生成并上传 delta、追加 body；不重建 Release、不动分片、幂等可重跑。云端 Action 执行，不把历史大包下载到本地。
+- `workflow_dispatch` 的 `mode` 可选 `full`（默认）/ `backfill-only` / `skip-backfill`。
+- `baseline SHA256` 仅在持有同版本原版 so 时填写；CI 仅凭改版 so 生成时 `target.sha256` 为 `null`，客户端跳过基线哈希、仍以 `result.sha256` 校验产物，错配自动回退完整分片。
+
 ## 5. Git
 
 - Commit 英文 `type(scope): subject`（feat / fix / docs / chore / ci）。推送前 `git pull --rebase origin main`；强推仅 `--force-with-lease`。GitHub 身份 wisebreeze `<109904206+wisebreeze@users.noreply.github.com>`；token 勿外泄。
