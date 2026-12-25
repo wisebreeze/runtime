@@ -4,12 +4,9 @@
 
 This repository hosts version releases of the runtime native shared library (.so file).
 
-Each version corresponds to a Release. Two download paths are published side by side:
+Each version corresponds to a Release. New Releases publish `runtime.delta.zip` (~2 MB) only: overlay its changed ELF regions onto the stock `runtime.so` from the game APK, with no full library download.
 
-- **Incremental (recommended)**: download `runtime.delta.zip` (~2 MB) and overlay its changed ELF regions onto the stock `runtime.so` from the game APK. No full library download.
-- **Full split parts (fallback)**: merge `runtime.zip.NNN` parts to obtain `runtime.zip`, then extract `runtime.so`.
-
-The split parts are kept for compatibility and as a fallback; they are not removed.
+Older Releases also provide `runtime.zip.NNN` split parts (merge to obtain `runtime.zip`, then extract `runtime.so`). Those legacy parts are kept untouched for older clients as a fallback; no new split parts are uploaded.
 
 ## Repository Structure
 
@@ -36,7 +33,7 @@ The native library files are not stored directly in the repository; they are dis
 
 Note: the delta is bound to the exact version's stock SO. Verify the baseline SHA-256 against `target.sha256` before applying; a mismatched baseline will produce a broken library. BreezeLauncher performs this automatically and falls back to the full split parts when the delta is unavailable.
 
-### Option B: Full split parts (fallback)
+### Option B: Full split parts (legacy Releases only)
 
 #### 1. Get the split parts
 
